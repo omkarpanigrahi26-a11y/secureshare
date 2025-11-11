@@ -1,0 +1,3363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureShare - Encrypted File Sharing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.0/dist/vanilla-tilt.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #8b5cf6;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --transition: all 0.3s ease;
+            --neon-glow: 0 0 10px rgba(99, 102, 241, 0.7), 0 0 20px rgba(99, 102, 241, 0.5), 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #334155, #475569);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: var(--transition);
+        }
+
+        body.light-mode {
+            --dark: #f1f5f9;
+            --darker: #e2e8f0;
+            --light: #1e293b;
+            --glass: rgba(0, 0, 0, 0.05);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            background: linear-gradient(-45deg, #f1f5f9, #e2e8f0, #cbd5e1, #94a3b8);
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+        .hidden { display: none !important; }
+
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="%236366f1" opacity="0.2"></path></svg>');
+            background-size: cover;
+            animation: wave 10s linear infinite;
+        }
+
+        .wave:nth-child(2) {
+            animation-delay: -5s;
+            opacity: 0.5;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-25%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, rgba(99, 102, 241, 0) 70%);
+            pointer-events: none;
+        }
+
+        .login-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        .login-card:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(5deg) scale(1.02);
+        }
+
+        .logo-3d {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 3s ease infinite;
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            cursor: pointer;
+        }
+
+        .logo-3d:hover {
+            transform: perspective(500px) rotateY(10deg) rotateX(5deg);
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+
+        .login-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--darker);
+        }
+
+        .login-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: var(--light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .login-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--darker);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--light);
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            transition: var(--transition);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--neon-glow);
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--dark);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .main-content {
+            margin-top: 80px;
+            padding: 20px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            border-radius: 15px;
+            background: var(--darker);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+        }
+
+        .theme-toggle-slider {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            transition: transform 0.3s ease;
+            left: 4px;
+        }
+
+        body.light-mode .theme-toggle-slider {
+            transform: translateX(30px);
+        }
+
+        .theme-toggle i {
+            position: absolute;
+            font-size: 12px;
+            z-index: 1;
+        }
+
+        .theme-toggle .fa-moon {
+            left: 8px;
+        }
+
+        .theme-toggle .fa-sun {
+            right: 8px;
+        }
+
+        /* Cards */
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        .tilt-card:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(5deg) scale(1.02);
+        }
+
+        .home-card {
+            background: var(--glass);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .home-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .home-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .home-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--neon-glow);
+        }
+
+        .home-card i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        /* Upload Section */
+        .upload-section {
+            margin-bottom: 30px;
+            border: 2px dashed var(--glass-border);
+            border-radius: 16px;
+            padding: 25px;
+            transition: var(--transition);
+            background: var(--glass);
+        }
+
+        .upload-section:hover {
+            border-color: var(--primary);
+            box-shadow: var(--neon-glow);
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .upload-area.active {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .selected-file {
+            margin-top: 15px;
+            padding: 10px;
+            background: var(--darker);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: var(--darker);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .file-card {
+            background-color: var(--dark);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: var(--transition);
+        }
+
+        .file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin-right: 16px;
+        }
+
+        .file-icon.pdf {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .file-icon.image {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .file-icon.document {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .file-icon.other {
+            background: rgba(156, 163, 175, 0.2);
+            color: #9ca3af;
+        }
+
+        .encryption-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: rgba(59, 165, 92, 0.2);
+            color: var(--secondary);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .expiry-badge {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            padding: 12px 20px;
+            background: var(--dark);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--primary);
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left-color: var(--secondary);
+        }
+
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Enhanced Profile */
+        .profile-avatar {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 2rem;
+        }
+
+        .avatar-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-circle::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #ec4899, #6366f1);
+            background-size: 400% 400%;
+            border-radius: 50%;
+            z-index: -1;
+            animation: gradient-shift 3s ease infinite, rotate 10s linear infinite;
+        }
+
+        .avatar-initials {
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .name-banner {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            margin: 1rem auto 2rem;
+            text-align: center;
+            max-width: 300px;
+            transform: perspective(500px) rotateX(5deg);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .name-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .name-banner:hover::before {
+            left: 100%;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: var(--neon-glow);
+            cursor: pointer;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .fab-options {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .fab-options.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .fab-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: var(--dark);
+            border-radius: 30px;
+            color: var(--light);
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .fab-options.active .fab-option {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .fab-option:nth-child(1) { transition-delay: 0.1s; }
+        .fab-option:nth-child(2) { transition-delay: 0.2s; }
+        .fab-option:nth-child(3) { transition-delay: 0.3s; }
+
+        /* New Features Styles */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--glass);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .quick-action:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 16px;
+            background: var(--darker);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--light);
+            transition: var(--transition);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--light);
+            opacity: 0.7;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .file-card:hover .file-actions {
+            opacity: 1;
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--darker);
+            border: none;
+            color: var(--light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .community-card {
+            background: var(--glass);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: var(--transition);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .community-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--neon-glow);
+        }
+        
+        .community-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .community-members {
+            display: flex;
+            margin-top: 1rem;
+        }
+        
+        .member-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            margin-right: -10px;
+            border: 2px solid var(--dark);
+        }
+        
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+        
+        .notification-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 300px;
+            background: var(--dark);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .notification-dropdown.active {
+            display: block;
+        }
+        
+        .notification-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+        
+        .notification-item:hover {
+            background: var(--darker);
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: var(--dark);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: translateY(30px);
+            transition: transform 0.3s ease;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .share-link {
+            display: flex;
+            margin: 1rem 0;
+        }
+        
+        .share-link input {
+            flex: 1;
+            background: var(--darker);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px 0 0 8px;
+            padding: 10px;
+            color: var(--light);
+        }
+        
+        .share-link button {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+        }
+        
+        .password-strength {
+            height: 4px;
+            background: var(--darker);
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .strength-meter {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .strength-weak {
+            background: #ef4444;
+        }
+        
+        .strength-medium {
+            background: #f59e0b;
+        }
+        
+        .strength-strong {
+            background: #22c55e;
+        }
+        
+        .security-level {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--darker);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .security-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .security-high {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+        
+        .security-medium {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        /* Activity Items */
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+        
+        .activity-item:hover {
+            background: var(--darker);
+        }
+        
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+        }
+
+        /* Utility Classes */
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .space-x-2 > * + * { margin-left: 0.5rem; }
+        .space-x-3 > * + * { margin-left: 0.75rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .text-center { text-align: center; }
+        .w-full { width: 100%; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xl { font-size: 1.25rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .text-3xl { font-size: 1.875rem; }
+        .font-bold { font-weight: 700; }
+        .font-medium { font-weight: 500; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .grid { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .max-w-4xl { max-width: 56rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            .nav-links {
+                gap: 0.5rem;
+            }
+            .grid-cols-2,
+            .grid-cols-3 {
+                grid-template-columns: repeat(1, minmax(0, 1fr));
+            }
+            .fab-options {
+                bottom: 70px;
+                right: 0;
+            }
+            .fab-option {
+                font-size: 0.9rem;
+                padding: 8px 16px;
+            }
+            .quick-actions {
+                justify-content: center;
+            }
+            .notification-dropdown {
+                width: 280px;
+                right: -50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="page active">
+        <div class="login-container">
+            <div class="login-background">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div id="particles-container"></div>
+            </div>
+
+            <div class="login-card tilt-card">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 flex items-center justify-center mx-auto mb-4 pulse">
+                        <i class="fas fa-lock text-white text-2xl"></i>
+                    </div>
+                    <h1 class="logo-3d">SecureShare</h1>
+                    <p style="opacity: 0.8;">Encrypted file sharing for communities</p>
+                </div>
+                
+                <div class="login-tabs">
+                    <button id="login-tab" class="login-tab active">Login</button>
+                    <button id="signup-tab" class="login-tab">Sign Up</button>
+                </div>
+                
+                <form id="login-form" class="space-y-4">
+                    <div class="form-group">
+                        <label for="login-email" class="form-label">Email</label>
+                        <input type="email" id="login-email" class="form-input" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password" class="form-label">Password</label>
+                        <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <input type="checkbox" id="remember-me">
+                            <label for="remember-me" class="text-sm">Remember me</label>
+                        </div>
+                        <a href="#" id="forgot-password" class="text-sm" style="color: var(--primary);">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="btn-primary">Log In</button>
+                </form>
+                
+                <form id="signup-form" class="space-y-4 hidden">
+                    <div class="form-group">
+                        <label for="signup-username" class="form-label">Username</label>
+                        <input type="text" id="signup-username" class="form-input" placeholder="YourUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email" class="form-label">Email</label>
+                        <input type="email" id="signup-email" class="form-input" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password" class="form-label">Password</label>
+                        <input type="password" id="signup-password" class="form-input" placeholder="••••••••" required>
+                        <div class="password-strength">
+                            <div class="strength-meter" id="password-strength-meter"></div>
+                        </div>
+                        <div class="text-sm mt-1" id="password-strength-text"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-confirm-password" class="form-label">Confirm Password</label>
+                        <input type="password" id="signup-confirm-password" class="form-input" placeholder="••••••••" required>
+                        <div class="text-sm mt-1" id="password-match-text"></div>
+                    </div>
+                    <button type="submit" class="btn-primary">Create Account</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Floating Icons -->
+        <div class="fixed top-10 left-10 w-6 h-6 text-indigo-400 floating">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="fixed top-20 right-20 w-6 h-6 text-purple-400 floating" style="animation-delay: 0.5s;">
+            <i class="fas fa-lock"></i>
+        </div>
+        <div class="fixed bottom-20 left-20 w-6 h-6 text-green-400 floating" style="animation-delay: 1s;">
+            <i class="fas fa-key"></i>
+        </div>
+        <div class="fixed bottom-10 right-10 w-6 h-6 text-blue-400 floating" style="animation-delay: 1.5s;">
+            <i class="fas fa-cloud"></i>
+        </div>
+    </div>
+
+    <!-- App Pages -->
+    <div id="app-pages" class="page">
+        <nav class="navbar">
+            <div class="flex items-center space-x-3">
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-lock" style="color: white;"></i>
+                </div>
+                <span class="logo-3d">SecureShare</span>
+            </div>
+            
+            <div class="nav-links">
+                <a href="#" class="nav-link active" data-page="home">Home</a>
+                <a href="#" class="nav-link" data-page="upload">Upload</a>
+                <a href="#" class="nav-link" data-page="files">My Files</a>
+                <a href="#" class="nav-link" data-page="communities">Communities</a>
+                <a href="#" class="nav-link" data-page="profile">Profile</a>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <div class="notification-bell" id="notification-bell">
+                    <i class="fas fa-bell" style="font-size: 1.2rem;"></i>
+                    <div class="notification-badge" id="notification-count">3</div>
+                    <div class="notification-dropdown" id="notification-dropdown">
+                        <div class="notification-item">
+                            <div class="font-medium">File uploaded successfully</div>
+                            <div class="text-sm" style="opacity: 0.7;">2 minutes ago</div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="font-medium">New community invitation</div>
+                            <div class="text-sm" style="opacity: 0.7;">1 hour ago</div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="font-medium">Security alert: New login</div>
+                            <div class="text-sm" style="opacity: 0.7;">Yesterday</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="theme-toggle" id="theme-toggle">
+                    <div class="theme-toggle-slider"></div>
+                    <i class="fas fa-moon"></i>
+                    <i class="fas fa-sun"></i>
+                </div>
+                <button id="logout-btn" class="btn-primary" style="width: auto; padding: 8px 16px;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </nav>
+        
+        <div class="main-content">
+            <!-- Home Page -->
+            <div id="home-page" class="page active">
+                <div class="glass p-6 rounded-lg mb-8 text-center tilt-card">
+                    <h1 class="text-3xl font-bold mb-2">Welcome back, <span id="home-user-name">User</span>! 👋</h1>
+                    <p style="opacity: 0.8;">Securely share files with end-to-end encryption.</p>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="quick-action" data-page="upload">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Upload File</span>
+                    </div>
+                    <div class="quick-action" data-page="files">
+                        <i class="fas fa-folder-open"></i>
+                        <span>My Files</span>
+                    </div>
+                    <div class="quick-action" data-page="communities">
+                        <i class="fas fa-users"></i>
+                        <span>Communities</span>
+                    </div>
+                    <div class="quick-action">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Security</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="glass p-6 rounded-lg text-center tilt-card">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(99, 102, 241, 0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem;">
+                            <i class="fas fa-users" style="color: #6366f1;"></i>
+                        </div>
+                        <p style="opacity: 0.7; font-size: 0.875rem;">Communities</p>
+                        <h3 class="text-2xl font-bold" id="communities-count">0</h3>
+                    </div>
+                    
+                    <div class="glass p-6 rounded-lg text-center tilt-card">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem;">
+                            <i class="fas fa-file" style="color: #10b981;"></i>
+                        </div>
+                        <p style="opacity: 0.7; font-size: 0.875rem;">Files Shared</p>
+                        <h3 class="text-2xl font-bold" id="files-count">0</h3>
+                    </div>
+                    
+                    <div class="glass p-6 rounded-lg text-center tilt-card">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(139, 92, 246, 0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem;">
+                            <i class="fas fa-database" style="color: #8b5cf6;"></i>
+                        </div>
+                        <p style="opacity: 0.7; font-size: 0.875rem;">Storage Used</p>
+                        <h3 class="text-2xl font-bold" id="storage-used">0 MB</h3>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="home-card tilt-card" data-page="upload">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3 class="text-xl font-bold mb-2">Upload Files</h3>
+                        <p style="opacity: 0.7; font-size: 0.875rem;">Securely upload and share files</p>
+                    </div>
+                    
+                    <div class="home-card tilt-card" data-page="profile">
+                        <i class="fas fa-user-cog"></i>
+                        <h3 class="text-xl font-bold mb-2">Profile Settings</h3>
+                        <p style="opacity: 0.7; font-size: 0.875rem;">Manage your account</p>
+                    </div>
+                    
+                    <div class="home-card tilt-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3 class="text-xl font-bold mb-2">End-to-End Encrypted</h3>
+                        <p style="opacity: 0.7; font-size: 0.875rem;">AES-256 encryption</p>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="glass p-6 rounded-lg tilt-card">
+                    <h2 class="text-xl font-bold mb-4">Recent Activity</h2>
+                    <div id="recent-activity">
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-upload"></i>
+                            </div>
+                            <div>
+                                <div class="font-medium">You uploaded "project_document.pdf"</div>
+                                <div class="text-sm" style="opacity: 0.7;">2 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-share"></i>
+                            </div>
+                            <div>
+                                <div class="font-medium">You shared "meeting_notes.docx" with Design Team</div>
+                                <div class="text-sm" style="opacity: 0.7;">Yesterday</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div>
+                                <div class="font-medium">You joined "Development Team" community</div>
+                                <div class="text-sm" style="opacity: 0.7;">2 days ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Page -->
+            <div id="upload-page" class="page">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold mb-2">Upload Files</h1>
+                    <p style="opacity: 0.8;">Securely upload files with end-to-end encryption</p>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <div class="upload-section tilt-card">
+                            <div class="upload-area" id="drop-area">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                                <h3>Drag & Drop Files Here</h3>
+                                <p style="opacity: 0.7; margin-bottom: 1rem;">or click to browse</p>
+                                <button type="button" class="btn-primary" id="upload-trigger" style="width: auto;">
+                                    <i class="fas fa-file-upload"></i> Select Files
+                                </button>
+                                <input type="file" class="file-input" id="file-input" multiple>
+                            </div>
+                            
+                            <div id="selected-files" class="hidden" style="margin-top: 1rem;">
+                                <h4 class="font-bold mb-2">Selected Files:</h4>
+                                <div id="file-list" class="space-y-4"></div>
+                                
+                                <div class="form-group" style="margin-top: 1rem;">
+                                    <label for="expiry-time" class="form-label">Auto-delete after:</label>
+                                    <select id="expiry-time" class="form-input">
+                                        <option value="1">1 hour</option>
+                                        <option value="24">1 day</option>
+                                        <option value="168" selected>1 week</option>
+                                        <option value="720">1 month</option>
+                                        <option value="0">Never</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Share with:</label>
+                                    <div class="flex items-center space-x-4">
+                                        <div>
+                                            <input type="radio" id="share-private" name="share-type" value="private" checked>
+                                            <label for="share-private">Only me</label>
+                                        </div>
+                                        <div>
+                                            <input type="radio" id="share-public" name="share-type" value="public">
+                                            <label for="share-public">Anyone with link</label>
+                                        </div>
+                                        <div>
+                                            <input type="radio" id="share-community" name="share-type" value="community">
+                                            <label for="share-community">My communities</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn-primary" id="start-upload" style="margin-top: 1rem;">
+                                    <i class="fas fa-shield-alt"></i> Encrypt & Upload
+                                </button>
+                            </div>
+                            
+                            <div id="progress-container" class="hidden" style="margin-top: 1rem;">
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span>Encrypting and uploading...</span>
+                                    <span id="progress-percent">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progress-bar-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Page -->
+            <div id="files-page" class="page">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold mb-2">My Files</h1>
+                    <p style="opacity: 0.8;">Manage your uploaded files</p>
+                </div>
+                
+                <div class="search-container">
+                    <input type="text" class="search-input" id="file-search" placeholder="Search files...">
+                    <div class="search-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex space-x-2">
+                        <button class="btn-primary" id="filter-all" style="width: auto; padding: 8px 16px;">All</button>
+                        <button class="btn-primary" id="filter-pdf" style="width: auto; padding: 8px 16px;">PDF</button>
+                        <button class="btn-primary" id="filter-images" style="width: auto; padding: 8px 16px;">Images</button>
+                        <button class="btn-primary" id="filter-documents" style="width: auto; padding: 8px 16px;">Documents</button>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm" style="opacity: 0.7;">Sort by:</span>
+                        <select id="sort-files" class="form-input" style="width: auto;">
+                            <option value="newest">Newest</option>
+                            <option value="oldest">Oldest</option>
+                            <option value="name">Name</option>
+                            <option value="size">Size</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="files-list-container">
+                    <!-- Files will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Communities Page -->
+            <div id="communities-page" class="page">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold mb-2">Communities</h1>
+                    <p style="opacity: 0.8;">Create or join communities to share files securely</p>
+                </div>
+                
+                <div class="flex space-x-4 mb-6">
+                    <button class="btn-primary" id="create-community-btn-main" style="width: auto; padding: 12px 24px;">
+                        <i class="fas fa-plus"></i> Create Community
+                    </button>
+                    <button class="btn-primary" id="join-community-btn-main" style="width: auto; padding: 12px 24px;">
+                        <i class="fas fa-sign-in-alt"></i> Join Community
+                    </button>
+                </div>
+                
+                <div class="login-tabs mb-6">
+                    <button id="my-communities-tab" class="login-tab active">My Communities</button>
+                    <button id="all-communities-tab" class="login-tab">Discover</button>
+                </div>
+                
+                <div id="my-communities-section">
+                    <div id="my-communities-list" class="grid grid-cols-2 gap-6"></div>
+                </div>
+                
+                <div id="all-communities-section" class="hidden">
+                    <div id="all-communities-list" class="grid grid-cols-2 gap-6"></div>
+                </div>
+            </div>
+            
+            <!-- Community Detail Page -->
+            <div id="community-detail-page" class="page">
+                <button class="btn-primary mb-4" id="back-to-communities" style="width: auto; padding: 8px 16px;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                
+                <div class="glass p-6 mb-6">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center">
+                            <div id="community-detail-icon" class="community-icon" style="background: rgba(99, 102, 241, 0.2); color: #6366f1;">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-2xl font-bold" id="community-detail-name">Community</h1>
+                                <p id="community-detail-description">Description</p>
+                            </div>
+                        </div>
+                        <div class="glass p-3 text-center">
+                            <div class="text-sm">Code</div>
+                            <div class="font-bold" id="community-detail-code" style="color: var(--primary); font-family: monospace;">XXXXX</div>
+                            <button class="text-sm" id="copy-community-code" style="color: var(--primary); background: none; border: none; cursor: pointer;">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="login-tabs mb-6">
+                    <button id="community-files-tab" class="login-tab active">Files</button>
+                    <button id="community-chat-tab" class="login-tab">Chat</button>
+                    <button id="community-members-tab" class="login-tab">Members</button>
+                </div>
+                
+                <div id="community-files-section">
+                    <button class="btn-primary mb-4" id="upload-to-community-btn" style="width: auto; padding: 10px 20px;">
+                        <i class="fas fa-upload"></i> Upload to Community
+                    </button>
+                    <div id="community-files-list"></div>
+                </div>
+                
+                <div id="community-chat-section" class="hidden">
+                    <div class="glass p-6">
+                        <div id="chat-messages" style="height: 400px; overflow-y: auto; margin-bottom: 1rem; padding: 1rem; background: var(--darker); border-radius: 8px;"></div>
+                        <div class="flex space-x-2">
+                            <input type="text" id="chat-input" class="form-input" placeholder="Type message..." style="flex: 1;">
+                            <button class="btn-primary" id="send-message-btn" style="width: auto; padding: 10px 20px;">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="community-members-section" class="hidden">
+                    <div id="community-members-list" class="grid grid-cols-1 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profile-page" class="page">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8">
+                        <h1 class="text-3xl font-bold mb-2">Your Profile</h1>
+                        <p style="opacity: 0.8;">Manage your account and preferences</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <div class="glass p-6 rounded-lg mb-6 tilt-card">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h2 class="text-xl font-bold">Personal Information</h2>
+                                    <button class="btn-primary" id="edit-profile-btn" style="width: auto; padding: 8px 16px;">
+                                        <i class="fas fa-edit"></i> Edit Profile
+                                    </button>
+                                </div>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="text-sm font-bold mb-2" style="display: block;">Username</label>
+                                        <div class="p-4 rounded-lg" style="background: var(--darker);" id="profile-username">username</div>
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-bold mb-2" style="display: block;">Email</label>
+                                        <div class="p-4 rounded-lg" style="background: var(--darker);" id="profile-email">user@example.com</div>
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-bold mb-2" style="display: block;">Member Since</label>
+                                        <div class="p-4 rounded-lg" style="background: var(--darker);" id="profile-joined">Today</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="glass p-6 rounded-lg tilt-card">
+                                <h2 class="text-xl font-bold mb-4">Security Settings</h2>
+                                <div class="space-y-4">
+                                    <div class="security-level">
+                                        <i class="fas fa-shield-alt" style="color: #22c55e;"></i>
+                                        <div style="flex: 1;">
+                                            <div class="font-medium">Encryption Level</div>
+                                            <div class="text-sm" style="opacity: 0.7;">AES-256 bit</div>
+                                        </div>
+                                        <span class="security-badge security-high">High</span>
+                                    </div>
+                                    
+                                    <div class="security-level">
+                                        <i class="fas fa-key" style="color: #f59e0b;"></i>
+                                        <div style="flex: 1;">
+                                            <div class="font-medium">Two-Factor Authentication</div>
+                                            <div class="text-sm" style="opacity: 0.7;">Add an extra layer of security</div>
+                                        </div>
+                                        <span class="security-badge security-medium">Disabled</span>
+                                    </div>
+                                    
+                                    <div class="security-level">
+                                        <i class="fas fa-clock" style="color: #6366f1;"></i>
+                                        <div style="flex: 1;">
+                                            <div class="font-medium">Session Timeout</div>
+                                            <div class="text-sm" style="opacity: 0.7;">Auto-logout after 1 hour</div>
+                                        </div>
+                                        <span class="security-badge security-high">Enabled</span>
+                                    </div>
+                                </div>
+                                <button class="btn-primary w-full mt-4">
+                                    <i class="fas fa-cog"></i> Security Settings
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="glass p-6 rounded-lg text-center tilt-card mb-6">
+                                <div class="profile-avatar">
+                                    <div class="avatar-circle">
+                                        <span class="avatar-initials" id="profile-initials">U</span>
+                                    </div>
+                                </div>
+                                <div class="name-banner">
+                                    <h3 class="text-xl font-bold" id="profile-display-name">Username</h3>
+                                </div>
+                                <p style="opacity: 0.7; margin-top: 0.5rem;">Community Member</p>
+                                
+                                <div class="grid grid-cols-2 gap-4" style="margin-top: 1.5rem;">
+                                    <div class="text-center">
+                                        <div class="text-2xl font-bold" id="profile-files-count">0</div>
+                                        <div class="text-sm" style="opacity: 0.7;">Files</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-2xl font-bold" id="profile-communities-count">0</div>
+                                        <div class="text-sm" style="opacity: 0.7;">Communities</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="glass p-6 rounded-lg tilt-card">
+                                <h2 class="text-xl font-bold mb-4">Storage Usage</h2>
+                                <div class="mb-2 flex justify-between">
+                                    <span>Used: <span id="storage-used-small">0 MB</span></span>
+                                    <span>Limit: 1 GB</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="storage-progress" style="width: 0%"></div>
+                                </div>
+                                <button class="btn-primary w-full mt-4">
+                                    <i class="fas fa-plus"></i> Upgrade Storage
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="create-community-modal">
+        <div class="modal">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Create New Community</h2>
+                <button class="action-btn" id="close-create-community-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="create-community-form">
+                <div class="form-group">
+                    <label for="community-name" class="form-label">Community Name</label>
+                    <input type="text" id="community-name" class="form-input" placeholder="Enter community name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="community-description" class="form-label">Description</label>
+                    <textarea id="community-description" class="form-input" placeholder="Describe your community" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Community Code</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="community-code" class="form-input" placeholder="Generate code" readonly>
+                        <button type="button" class="btn-primary" id="generate-code" style="width: auto; padding: 8px 16px;">
+                            <i class="fas fa-sync-alt"></i> Generate
+                        </button>
+                    </div>
+                    <div class="text-sm mt-1" style="opacity: 0.7;">Share this code with others to join your community</div>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-plus"></i> Create Community
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="join-community-modal">
+        <div class="modal">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Join Community</h2>
+                <button class="action-btn" id="close-join-community-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="join-community-form">
+                <div class="form-group">
+                    <label for="join-community-code" class="form-label">Community Code</label>
+                    <input type="text" id="join-community-code" class="form-input" placeholder="Enter community code" required>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Join Community
+                </button>
+            </form>
+            
+            <div class="mt-4">
+                <h3 class="font-bold mb-2">Available Communities</h3>
+                <div id="available-communities-list" class="space-y-2">
+                    <!-- Available communities will be listed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="edit-profile-modal">
+        <div class="modal">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Edit Profile</h2>
+                <button class="action-btn" id="close-edit-profile-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="edit-profile-form">
+                <div class="form-group">
+                    <label for="edit-username" class="form-label">Username</label>
+                    <input type="text" id="edit-username" class="form-input" placeholder="Enter your username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-email" class="form-label">Email</label>
+                    <input type="email" id="edit-email" class="form-input" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-bio" class="form-label">Bio</label>
+                    <textarea id="edit-bio" class="form-input" placeholder="Tell us about yourself" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-avatar" class="form-label">Profile Picture</label>
+                    <input type="file" id="edit-avatar" class="form-input" accept="image/*">
+                </div>
+                
+                <div class="flex space-x-2">
+                    <button type="submit" class="btn-primary flex-1">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button type="button" class="btn-primary flex-1" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);" id="cancel-edit-profile">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="upload-community-modal">
+        <div class="modal">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Upload to Community</h2>
+                <button class="action-btn" id="close-upload-community-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="upload-area" id="community-drop-area">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                <h3>Drag & Drop Files Here</h3>
+                <p style="opacity: 0.7; margin-bottom: 1rem;">or click to browse</p>
+                <button type="button" class="btn-primary" id="community-upload-trigger" style="width: auto;">
+                    <i class="fas fa-file-upload"></i> Select Files
+                </button>
+                <input type="file" class="file-input" id="community-file-input" multiple>
+            </div>
+            
+            <div id="community-selected-files" class="hidden" style="margin-top: 1rem;">
+                <h4 class="font-bold mb-2">Selected Files:</h4>
+                <div id="community-file-list" class="space-y-4"></div>
+                
+                <button class="btn-primary" id="start-community-upload" style="margin-top: 1rem;">
+                    <i class="fas fa-shield-alt"></i> Encrypt & Upload to Community
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Floating Action Button -->
+    <div class="fab" id="fab">
+        <i class="fas fa-plus"></i>
+        <div class="fab-options" id="fab-options">
+            <a href="#" class="fab-option" data-page="upload">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>Upload File</span>
+            </a>
+            <a href="#" class="fab-option" data-page="profile">
+                <i class="fas fa-user-cog"></i>
+                <span>Profile Settings</span>
+            </a>
+            <a href="#" class="fab-option">
+                <i class="fas fa-shield-alt"></i>
+                <span>Security Info</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced app state with communities
+        const appState = {
+            currentUser: null,
+            files: [],
+            isDarkMode: true,
+            communities: [],
+            userCommunities: [],
+            communityMessages: {},
+            currentCommunity: null,
+            notifications: [
+                { id: 1, title: "File uploaded successfully", time: "2 minutes ago", read: false },
+                { id: 2, title: "New community invitation", time: "1 hour ago", read: false },
+                { id: 3, title: "Security alert: New login", time: "Yesterday", read: true }
+            ]
+        };
+
+        // Initialize particles background
+        function initParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 100 + 50;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize 3D tilt effects
+        function initTiltEffects() {
+            if (typeof VanillaTilt !== 'undefined') {
+                const tiltElements = document.querySelectorAll('.tilt-card');
+                VanillaTilt.init(tiltElements, {
+                    max: 15,
+                    speed: 400,
+                    glare: true,
+                    "max-glare": 0.2
+                });
+            }
+        }
+
+        // Add ripple effect to buttons
+        function initRippleEffects() {
+            document.querySelectorAll('.btn-primary').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+        }
+
+        // Enhanced toast system
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}" style="margin-right: 0.5rem;"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Enhanced page navigation
+        function showPage(pageName) {
+            document.querySelectorAll('#app-pages .page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.getElementById(`${pageName}-page`).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.getAttribute('data-page') === pageName) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // Initialize page-specific features
+            if (pageName === 'home') {
+                initializeHomePage();
+            } else if (pageName === 'upload') {
+                initializeUploadPage();
+            } else if (pageName === 'files') {
+                initializeFilesPage();
+            } else if (pageName === 'communities') {
+                initializeCommunitiesPage();
+            } else if (pageName === 'profile') {
+                initializeProfilePage();
+            }
+        }
+
+        // Enhanced authentication
+        function handleLogin(email, password) {
+            const users = JSON.parse(localStorage.getItem('secureShareUsers') || '{}');
+            
+            if (!users[email]) {
+                showToast('User not found. Please sign up first.', 'error');
+                return;
+            }
+            
+            if (users[email].password !== password) {
+                showToast('Incorrect password. Please try again.', 'error');
+                return;
+            }
+            
+            // Login successful
+            appState.currentUser = {
+                id: users[email].id,
+                username: users[email].username,
+                email: email,
+                joinedDate: users[email].joinedDate
+            };
+            
+            localStorage.setItem('secureShareUser', JSON.stringify(appState.currentUser));
+            
+            showToast('Login successful!', 'success');
+            
+            setTimeout(() => {
+                document.getElementById('login-page').classList.remove('active');
+                document.getElementById('app-pages').classList.add('active');
+                showPage('home');
+                initTiltEffects();
+            }, 500);
+        }
+
+        function handleSignup(username, email, password) {
+            const users = JSON.parse(localStorage.getItem('secureShareUsers') || '{}');
+            
+            if (users[email]) {
+                showToast('User with this email already exists. Please login.', 'error');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now().toString(),
+                username: username,
+                email: email,
+                password: password,
+                joinedDate: new Date().toISOString()
+            };
+            
+            users[email] = newUser;
+            localStorage.setItem('secureShareUsers', JSON.stringify(users));
+            
+            // Auto login after signup
+            appState.currentUser = {
+                id: newUser.id,
+                username: username,
+                email: email,
+                joinedDate: newUser.joinedDate
+            };
+            
+            localStorage.setItem('secureShareUser', JSON.stringify(appState.currentUser));
+            
+            showToast('Account created successfully!', 'success');
+            
+            setTimeout(() => {
+                document.getElementById('login-page').classList.remove('active');
+                document.getElementById('app-pages').classList.add('active');
+                showPage('home');
+                initTiltEffects();
+            }, 500);
+        }
+
+        // Enhanced file upload with 3D effects
+        function initializeUploadPage() {
+            if (!appState.currentUser) return;
+            resetUploadInterface();
+        }
+
+        // New Files Page functionality
+        function initializeFilesPage() {
+            if (!appState.currentUser) return;
+            
+            renderFilesList();
+            
+            // Add search functionality
+            document.getElementById('file-search').addEventListener('input', function() {
+                filterFiles(this.value);
+            });
+            
+            // Add filter functionality
+            document.getElementById('filter-all').addEventListener('click', () => filterFilesByType('all'));
+            document.getElementById('filter-pdf').addEventListener('click', () => filterFilesByType('pdf'));
+            document.getElementById('filter-images').addEventListener('click', () => filterFilesByType('image'));
+            document.getElementById('filter-documents').addEventListener('click', () => filterFilesByType('document'));
+            
+            // Add sort functionality
+            document.getElementById('sort-files').addEventListener('change', function() {
+                sortFiles(this.value);
+            });
+        }
+
+        function renderFilesList(filesToRender = null) {
+            const filesListContainer = document.getElementById('files-list-container');
+            const files = filesToRender || appState.files.filter(file => file.uploaderId === appState.currentUser.id);
+            
+            if (files.length === 0) {
+                filesListContainer.innerHTML = `
+                    <div class="text-center" style="padding: 2rem; opacity: 0.5;">
+                        <i class="fas fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No files uploaded yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filesListContainer.innerHTML = '';
+            files.forEach(file => {
+                const fileCard = document.createElement('div');
+                fileCard.className = 'file-card tilt-card';
+                
+                const expiryDate = new Date(file.expiryDate);
+                const today = new Date();
+                const daysLeft = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                
+                fileCard.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="file-icon ${file.type}">
+                            <i class="fas fa-${getFileIcon(file.type)}"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="font-bold">${file.name}</div>
+                            <div class="text-sm" style="opacity: 0.7;">Uploaded on ${new Date(file.uploadDate).toLocaleDateString()}</div>
+                            <div class="encryption-badge">
+                                <i class="fas fa-lock"></i> AES-256 Encrypted
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <span class="expiry-badge">${daysLeft > 0 ? daysLeft + ' days' : 'Expired'}</span>
+                            <button class="action-btn" onclick="shareFile('${file.id}')" title="Share">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                            <button class="action-btn" onclick="downloadFile('${file.id}')" title="Download">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="action-btn" onclick="deleteFile('${file.id}')" title="Delete" style="color: #ef4444;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                filesListContainer.appendChild(fileCard);
+            });
+            
+            initTiltEffects();
+        }
+
+        function filterFiles(searchTerm) {
+            const userFiles = appState.files.filter(file => file.uploaderId === appState.currentUser.id);
+            const filteredFiles = userFiles.filter(file => 
+                file.name.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            renderFilesList(filteredFiles);
+        }
+
+        function filterFilesByType(type) {
+            const userFiles = appState.files.filter(file => file.uploaderId === appState.currentUser.id);
+            
+            if (type === 'all') {
+                renderFilesList(userFiles);
+                return;
+            }
+            
+            const filteredFiles = userFiles.filter(file => file.type === type);
+            renderFilesList(filteredFiles);
+        }
+
+        function sortFiles(criteria) {
+            const userFiles = appState.files.filter(file => file.uploaderId === appState.currentUser.id);
+            
+            switch(criteria) {
+                case 'newest':
+                    userFiles.sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate));
+                    break;
+                case 'oldest':
+                    userFiles.sort((a, b) => new Date(a.uploadDate) - new Date(b.uploadDate));
+                    break;
+                case 'name':
+                    userFiles.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'size':
+                    userFiles.sort((a, b) => (b.size || 0) - (a.size || 0));
+                    break;
+            }
+            
+            renderFilesList(userFiles);
+        }
+
+        function shareFile(fileId) {
+            // In a real app, this would generate a shareable link
+            showToast('Share functionality would be implemented here', 'info');
+        }
+
+        // Communities page functionality
+        function initializeCommunitiesPage() {
+            renderMyCommunities();
+            renderAllCommunities();
+            
+            // Event listeners for community buttons
+            document.getElementById('create-community-btn-main').addEventListener('click', () => {
+                document.getElementById('create-community-modal').classList.add('active');
+                generateCommunityCode();
+            });
+            
+            document.getElementById('join-community-btn-main').addEventListener('click', () => {
+                document.getElementById('join-community-modal').classList.add('active');
+                renderAvailableCommunitiesList();
+            });
+            
+            // Community creation
+            document.getElementById('generate-code').addEventListener('click', generateCommunityCode);
+            document.getElementById('create-community-form').addEventListener('submit', createCommunity);
+            
+            // Community joining
+            document.getElementById('join-community-form').addEventListener('submit', joinCommunityByCode);
+            
+            // Tabs
+            document.getElementById('my-communities-tab').addEventListener('click', () => {
+                document.getElementById('my-communities-tab').classList.add('active');
+                document.getElementById('all-communities-tab').classList.remove('active');
+                document.getElementById('my-communities-section').classList.remove('hidden');
+                document.getElementById('all-communities-section').classList.add('hidden');
+            });
+            
+            document.getElementById('all-communities-tab').addEventListener('click', () => {
+                document.getElementById('all-communities-tab').classList.add('active');
+                document.getElementById('my-communities-tab').classList.remove('active');
+                document.getElementById('all-communities-section').classList.remove('hidden');
+                document.getElementById('my-communities-section').classList.add('hidden');
+            });
+            
+            // Modal close buttons
+            document.getElementById('close-create-community-modal').addEventListener('click', () => {
+                document.getElementById('create-community-modal').classList.remove('active');
+            });
+            
+            document.getElementById('close-join-community-modal').addEventListener('click', () => {
+                document.getElementById('join-community-modal').classList.remove('active');
+            });
+        }
+        
+        // Generate random community code
+        function generateCommunityCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('community-code').value = code;
+        }
+        
+        // Create new community
+        function createCommunity(e) {
+            e.preventDefault();
+            const name = document.getElementById('community-name').value;
+            const description = document.getElementById('community-description').value;
+            const code = document.getElementById('community-code').value;
+            
+            if (!name || !description) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            const newCommunity = {
+                id: Date.now().toString(),
+                name: name,
+                description: description,
+                code: code,
+                members: [appState.currentUser.id],
+                createdBy: appState.currentUser.id,
+                files: [],
+                createdDate: new Date().toISOString()
+            };
+            
+            appState.communities.push(newCommunity);
+            appState.userCommunities.push(newCommunity.id);
+            localStorage.setItem('secureShareCommunities', JSON.stringify(appState.communities));
+            localStorage.setItem('secureShareUserCommunities', JSON.stringify(appState.userCommunities));
+            
+            showToast(`Community "${name}" created successfully!`, 'success');
+            document.getElementById('create-community-modal').classList.remove('active');
+            
+            // Reset form
+            document.getElementById('community-name').value = '';
+            document.getElementById('community-description').value = '';
+            
+            renderMyCommunities();
+            initializeHomePage();
+        }
+        
+        // Join community by code
+        function joinCommunityByCode(e) {
+            e.preventDefault();
+            const code = document.getElementById('join-community-code').value.toUpperCase();
+            
+            if (!code) {
+                showToast('Please enter a community code', 'error');
+                return;
+            }
+            
+            // Check if community exists
+            const community = appState.communities.find(c => c.code === code);
+            
+            if (!community) {
+                showToast('Invalid community code', 'error');
+                return;
+            }
+            
+            // Check if user is already a member
+            if (community.members.includes(appState.currentUser.id)) {
+                showToast('You are already a member of this community', 'info');
+                return;
+            }
+            
+            // Add user to community
+            community.members.push(appState.currentUser.id);
+            appState.userCommunities.push(community.id);
+            
+            localStorage.setItem('secureShareCommunities', JSON.stringify(appState.communities));
+            localStorage.setItem('secureShareUserCommunities', JSON.stringify(appState.userCommunities));
+            
+            showToast(`Joined community "${community.name}" successfully!`, 'success');
+            document.getElementById('join-community-modal').classList.remove('active');
+            document.getElementById('join-community-code').value = '';
+            
+            renderMyCommunities();
+            initializeHomePage();
+        }
+        
+        // Render user's communities
+        function renderMyCommunities() {
+            const container = document.getElementById('my-communities-list');
+            const userCommunities = appState.communities.filter(c => appState.userCommunities.includes(c.id));
+            
+            if (userCommunities.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 text-center" style="padding: 2rem; opacity: 0.5;">
+                        <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>You haven't joined any communities yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            userCommunities.forEach(community => {
+                const communityCard = document.createElement('div');
+                communityCard.className = 'community-card tilt-card';
+                
+                const isOwner = community.createdBy === appState.currentUser.id;
+                
+                communityCard.innerHTML = `
+                    <div class="flex items-center mb-3">
+                        <div class="community-icon" style="background: rgba(99, 102, 241, 0.2); color: #6366f1;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3 class="font-bold">${community.name}</h3>
+                            <p style="opacity: 0.7; font-size: 0.875rem;">${community.description}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-3">
+                        <div class="text-sm" style="opacity: 0.7;">
+                            <i class="fas fa-users"></i> ${community.members.length} members
+                        </div>
+                        <div class="text-sm" style="opacity: 0.7;">
+                            <i class="fas fa-code"></i> ${community.code}
+                        </div>
+                    </div>
+                    
+                    <div class="community-members mb-3">
+                        ${community.members.slice(0, 5).map((member, index) => `
+                            <div class="member-avatar" style="z-index: ${10 - index};">
+                                ${member.charAt(0).toUpperCase()}
+                            </div>
+                        `).join('')}
+                        ${community.members.length > 5 ? `
+                            <div class="member-avatar" style="background: var(--darker); color: var(--light); z-index: 5;">
+                                +${community.members.length - 5}
+                            </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <button class="btn-primary flex-1 view-community" data-community-id="${community.id}">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        ${isOwner ? `
+                            <button class="action-btn share-community-code" data-community-code="${community.code}" title="Share Code">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        ` : `
+                            <button class="action-btn leave-community" data-community-id="${community.id}" title="Leave Community" style="color: #ef4444;">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        `}
+                    </div>
+                `;
+                
+                container.appendChild(communityCard);
+            });
+            
+            // Add event listeners for community actions
+            document.querySelectorAll('.view-community').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const communityId = this.getAttribute('data-community-id');
+                    openCommunityDetail(communityId);
+                });
+            });
+            
+            document.querySelectorAll('.share-community-code').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const code = this.getAttribute('data-community-code');
+                    shareCommunityCode(code);
+                });
+            });
+            
+            document.querySelectorAll('.leave-community').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const communityId = this.getAttribute('data-community-id');
+                    leaveCommunity(communityId);
+                });
+            });
+            
+            initTiltEffects();
+        }
+        
+        // Render available communities
+        function renderAllCommunities() {
+            const container = document.getElementById('all-communities-list');
+            const availableCommunities = appState.communities.filter(c => !appState.userCommunities.includes(c.id));
+            
+            if (availableCommunities.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 text-center" style="padding: 2rem; opacity: 0.5;">
+                        <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No communities available to join</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            availableCommunities.forEach(community => {
+                const communityCard = document.createElement('div');
+                communityCard.className = 'community-card tilt-card';
+                
+                communityCard.innerHTML = `
+                    <div class="flex items-center mb-3">
+                        <div class="community-icon" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3 class="font-bold">${community.name}</h3>
+                            <p style="opacity: 0.7; font-size: 0.875rem;">${community.description}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-3">
+                        <div class="text-sm" style="opacity: 0.7;">
+                            <i class="fas fa-users"></i> ${community.members.length} members
+                        </div>
+                        <div class="text-sm" style="opacity: 0.7;">
+                            <i class="fas fa-code"></i> ${community.code}
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary w-full join-available-community" data-community-code="${community.code}">
+                        <i class="fas fa-sign-in-alt"></i> Join Community
+                    </button>
+                `;
+                
+                container.appendChild(communityCard);
+            });
+            
+            // Add event listeners for joining available communities
+            document.querySelectorAll('.join-available-community').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const code = this.getAttribute('data-community-code');
+                    joinCommunityByCodeDirect(code);
+                });
+            });
+            
+            initTiltEffects();
+        }
+        
+        // Render available communities in join modal
+        function renderAvailableCommunitiesList() {
+            const container = document.getElementById('available-communities-list');
+            const availableCommunities = appState.communities.filter(c => !appState.userCommunities.includes(c.id));
+            
+            container.innerHTML = '';
+            availableCommunities.forEach(community => {
+                const communityItem = document.createElement('div');
+                communityItem.className = 'community-item';
+                communityItem.style.cssText = 'padding: 10px; border: 1px solid var(--glass-border); border-radius: 8px; margin-bottom: 10px; cursor: pointer;';
+                communityItem.innerHTML = `
+                    <div class="font-medium">${community.name}</div>
+                    <div class="text-sm" style="opacity: 0.7;">${community.description}</div>
+                    <div class="text-sm" style="opacity: 0.7;">Code: ${community.code} • ${community.members.length} members</div>
+                `;
+                
+                communityItem.addEventListener('click', () => {
+                    document.getElementById('join-community-code').value = community.code;
+                });
+                
+                container.appendChild(communityItem);
+            });
+        }
+        
+        // Join community directly from available list
+        function joinCommunityByCodeDirect(code) {
+            const community = appState.communities.find(c => c.code === code);
+            
+            if (!community) {
+                showToast('Community not found', 'error');
+                return;
+            }
+            
+            // Check if user is already a member
+            if (community.members.includes(appState.currentUser.id)) {
+                showToast('You are already a member of this community', 'info');
+                return;
+            }
+            
+            // Add user to community
+            community.members.push(appState.currentUser.id);
+            appState.userCommunities.push(community.id);
+            
+            localStorage.setItem('secureShareCommunities', JSON.stringify(appState.communities));
+            localStorage.setItem('secureShareUserCommunities', JSON.stringify(appState.userCommunities));
+            
+            showToast(`Joined community "${community.name}" successfully!`, 'success');
+            
+            renderMyCommunities();
+            renderAllCommunities();
+            initializeHomePage();
+        }
+        
+        // Open community detail page
+        function openCommunityDetail(communityId) {
+            const community = appState.communities.find(c => c.id === communityId);
+            
+            if (!community) {
+                showToast('Community not found', 'error');
+                return;
+            }
+            
+            appState.currentCommunity = community;
+            document.getElementById('community-detail-name').textContent = community.name;
+            document.getElementById('community-detail-description').textContent = community.description;
+            document.getElementById('community-detail-code').textContent = community.code;
+            
+            showPage('community-detail');
+            renderCommunityFiles(community);
+            renderCommunityMembers(community);
+            setupCommunityChat(community);
+            
+            // Setup community tabs
+            document.getElementById('community-files-tab').addEventListener('click', () => {
+                document.getElementById('community-files-tab').classList.add('active');
+                document.getElementById('community-chat-tab').classList.remove('active');
+                document.getElementById('community-members-tab').classList.remove('active');
+                document.getElementById('community-files-section').classList.remove('hidden');
+                document.getElementById('community-chat-section').classList.add('hidden');
+                document.getElementById('community-members-section').classList.add('hidden');
+            });
+            
+            document.getElementById('community-chat-tab').addEventListener('click', () => {
+                document.getElementById('community-chat-tab').classList.add('active');
+                document.getElementById('community-files-tab').classList.remove('active');
+                document.getElementById('community-members-tab').classList.remove('active');
+                document.getElementById('community-chat-section').classList.remove('hidden');
+                document.getElementById('community-files-section').classList.add('hidden');
+                document.getElementById('community-members-section').classList.add('hidden');
+            });
+            
+            document.getElementById('community-members-tab').addEventListener('click', () => {
+                document.getElementById('community-members-tab').classList.add('active');
+                document.getElementById('community-files-tab').classList.remove('active');
+                document.getElementById('community-chat-tab').classList.remove('active');
+                document.getElementById('community-members-section').classList.remove('hidden');
+                document.getElementById('community-files-section').classList.add('hidden');
+                document.getElementById('community-chat-section').classList.add('hidden');
+            });
+            
+            // Setup community upload
+            document.getElementById('upload-to-community-btn').addEventListener('click', () => {
+                document.getElementById('upload-community-modal').classList.add('active');
+                setupCommunityUpload(community);
+            });
+            
+            // Setup back button
+            document.getElementById('back-to-communities').addEventListener('click', () => {
+                showPage('communities');
+            });
+            
+            // Setup copy code button
+            document.getElementById('copy-community-code').addEventListener('click', () => {
+                navigator.clipboard.writeText(community.code).then(() => {
+                    showToast('Community code copied to clipboard!', 'success');
+                });
+            });
+        }
+        
+        // Render community files
+        function renderCommunityFiles(community) {
+            const container = document.getElementById('community-files-list');
+            
+            if (community.files.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center" style="padding: 2rem; opacity: 0.5;">
+                        <i class="fas fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No files shared in this community yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            community.files.forEach(file => {
+                const fileCard = document.createElement('div');
+                fileCard.className = 'file-card';
+                
+                const expiryDate = new Date(file.expiryDate);
+                const today = new Date();
+                const daysLeft = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                
+                fileCard.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="file-icon ${file.type}">
+                            <i class="fas fa-${getFileIcon(file.type)}"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="font-bold">${file.name}</div>
+                            <div class="text-sm" style="opacity: 0.7;">Uploaded by ${file.uploaderName} on ${new Date(file.uploadDate).toLocaleDateString()}</div>
+                            <div class="encryption-badge">
+                                <i class="fas fa-lock"></i> AES-256 Encrypted
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <span class="expiry-badge">${daysLeft > 0 ? daysLeft + ' days' : 'Expired'}</span>
+                            <button class="action-btn" onclick="downloadFile('${file.id}')" title="Download">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(fileCard);
+            });
+        }
+        
+        // Render community members
+        function renderCommunityMembers(community) {
+            const container = document.getElementById('community-members-list');
+            
+            container.innerHTML = '';
+            community.members.forEach(memberId => {
+                // In a real app, we would fetch user details from a database
+                const memberName = memberId === appState.currentUser.id ? appState.currentUser.username : `User ${memberId}`;
+                const isOwner = community.createdBy === memberId;
+                
+                const memberItem = document.createElement('div');
+                memberItem.className = 'flex items-center justify-between p-4 glass rounded-lg';
+                memberItem.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold mr-3">
+                            ${memberName.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <div class="font-medium">${memberName} ${isOwner ? '(Owner)' : ''}</div>
+                            <div class="text-sm" style="opacity: 0.7;">Member</div>
+                        </div>
+                    </div>
+                    ${isOwner ? `
+                        <span class="security-badge security-high">Owner</span>
+                    ` : ''}
+                `;
+                
+                container.appendChild(memberItem);
+            });
+        }
+        
+        // Setup community chat
+        function setupCommunityChat(community) {
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const sendButton = document.getElementById('send-message-btn');
+            
+            // Load existing messages
+            if (!appState.communityMessages[community.id]) {
+                appState.communityMessages[community.id] = [];
+            }
+            
+            renderChatMessages(community.id);
+            
+            // Send message function
+            const sendMessage = () => {
+                const message = chatInput.value.trim();
+                if (message) {
+                    const newMessage = {
+                        id: Date.now().toString(),
+                        sender: appState.currentUser.username,
+                        senderId: appState.currentUser.id,
+                        content: message,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    appState.communityMessages[community.id].push(newMessage);
+                    localStorage.setItem('secureShareMessages', JSON.stringify(appState.communityMessages));
+                    
+                    renderChatMessages(community.id);
+                    chatInput.value = '';
+                    
+                    // Auto-scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            };
+            
+            sendButton.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        }
+        
+        // Render chat messages
+        function renderChatMessages(communityId) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messages = appState.communityMessages[communityId] || [];
+            
+            chatMessages.innerHTML = '';
+            messages.forEach(message => {
+                const isOwnMessage = message.senderId === appState.currentUser.id;
+                
+                const messageElement = document.createElement('div');
+                messageElement.className = `mb-3 ${isOwnMessage ? 'text-right' : ''}`;
+                messageElement.innerHTML = `
+                    <div class="inline-block max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${isOwnMessage ? 'bg-blue-500 text-white' : 'bg-gray-700'}">
+                        <div class="font-medium text-sm">${message.sender}</div>
+                        <div>${message.content}</div>
+                        <div class="text-xs opacity-70 mt-1">${new Date(message.timestamp).toLocaleTimeString()}</div>
+                    </div>
+                `;
+                
+                chatMessages.appendChild(messageElement);
+            });
+            
+            // Auto-scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Setup community upload
+        function setupCommunityUpload(community) {
+            const dropArea = document.getElementById('community-drop-area');
+            const fileInput = document.getElementById('community-file-input');
+            const uploadTrigger = document.getElementById('community-upload-trigger');
+            const selectedFilesDiv = document.getElementById('community-selected-files');
+            const fileListDiv = document.getElementById('community-file-list');
+            const startUploadBtn = document.getElementById('start-community-upload');
+            
+            uploadTrigger.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    fileListDiv.innerHTML = '';
+                    Array.from(this.files).forEach(file => {
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'selected-file tilt-card';
+                        fileItem.innerHTML = `
+                            <i class="fas fa-file" style="color: var(--primary);"></i>
+                            <span>${file.name}</span>
+                            <small style="margin-left: auto; opacity: 0.7;">${(file.size / 1024).toFixed(2)} KB</small>
+                        `;
+                        fileListDiv.appendChild(fileItem);
+                    });
+                    selectedFilesDiv.classList.remove('hidden');
+                    initTiltEffects();
+                }
+            });
+            
+            startUploadBtn.addEventListener('click', async () => {
+                const files = fileInput.files;
+                if (files.length === 0) {
+                    showToast('Please select files to upload', 'error');
+                    return;
+                }
+                
+                for (let i = 0; i < files.length; i++) {
+                    await uploadFileToCommunity(files[i], community);
+                }
+                
+                document.getElementById('upload-community-modal').classList.remove('active');
+                resetCommunityUploadInterface();
+            });
+            
+            // Modal close button
+            document.getElementById('close-upload-community-modal').addEventListener('click', () => {
+                document.getElementById('upload-community-modal').classList.remove('active');
+                resetCommunityUploadInterface();
+            });
+        }
+        
+        // Upload file to community
+        async function uploadFileToCommunity(file, community) {
+            // Simulate encryption progress
+            for (let i = 0; i <= 100; i += 5) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+            }
+            
+            const newFile = {
+                id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                name: file.name,
+                type: getFileType(file.name),
+                size: file.size,
+                uploaderId: appState.currentUser.id,
+                uploaderName: appState.currentUser.username,
+                uploadDate: new Date().toISOString(),
+                expiryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days
+                encrypted: true,
+                communityId: community.id
+            };
+            
+            community.files.push(newFile);
+            localStorage.setItem('secureShareCommunities', JSON.stringify(appState.communities));
+            
+            showToast(`"${file.name}" uploaded to ${community.name} successfully`, 'success');
+            renderCommunityFiles(community);
+        }
+        
+        // Reset community upload interface
+        function resetCommunityUploadInterface() {
+            document.getElementById('community-file-input').value = '';
+            document.getElementById('community-selected-files').classList.add('hidden');
+        }
+        
+        // Share community code
+        function shareCommunityCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('Community code copied to clipboard!', 'success');
+            });
+        }
+        
+        // Leave community
+        function leaveCommunity(communityId) {
+            Swal.fire({
+                title: 'Leave Community?',
+                text: 'Are you sure you want to leave this community?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, leave',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const community = appState.communities.find(c => c.id === communityId);
+                    if (community) {
+                        community.members = community.members.filter(m => m !== appState.currentUser.id);
+                        appState.userCommunities = appState.userCommunities.filter(id => id !== communityId);
+                        
+                        localStorage.setItem('secureShareCommunities', JSON.stringify(appState.communities));
+                        localStorage.setItem('secureShareUserCommunities', JSON.stringify(appState.userCommunities));
+                        
+                        showToast('Left community successfully', 'info');
+                        renderMyCommunities();
+                        renderAllCommunities();
+                        initializeHomePage();
+                        
+                        // If we're on the community detail page, go back to communities
+                        if (document.getElementById('community-detail-page').classList.contains('active')) {
+                            showPage('communities');
+                        }
+                    }
+                }
+            });
+        }
+
+        function getFileType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            if (['pdf'].includes(ext)) return 'pdf';
+            if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg'].includes(ext)) return 'image';
+            if (['doc', 'docx', 'txt', 'rtf'].includes(ext)) return 'document';
+            return 'other';
+        }
+
+        function getFileIcon(type) {
+            switch(type) {
+                case 'pdf': return 'file-pdf';
+                case 'image': return 'file-image';
+                case 'document': return 'file-word';
+                default: return 'file';
+            }
+        }
+
+        async function uploadFile(file, expiryHours) {
+            const progressFill = document.getElementById('progress-bar-fill');
+            const progressPercent = document.getElementById('progress-percent');
+            const progressContainer = document.getElementById('progress-container');
+            
+            progressContainer.classList.remove('hidden');
+            
+            // Simulate encryption progress with smooth animation
+            for (let i = 0; i <= 100; i += 5) {
+                progressFill.style.width = `${i}%`;
+                progressPercent.textContent = `${i}%`;
+                await new Promise(resolve => setTimeout(resolve, 50));
+            }
+            
+            const expiryDate = expiryHours === 0 ? 
+                new Date(Date.now() + 100 * 365 * 24 * 60 * 60 * 1000) :
+                new Date(Date.now() + expiryHours * 60 * 60 * 1000);
+            
+            const newFile = {
+                id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                name: file.name,
+                type: getFileType(file.name),
+                size: file.size,
+                uploaderId: appState.currentUser.id,
+                uploadDate: new Date().toISOString(),
+                expiryDate: expiryDate.toISOString(),
+                encrypted: true
+            };
+            
+            appState.files.push(newFile);
+            localStorage.setItem('secureShareFiles', JSON.stringify(appState.files));
+            
+            showToast(`"${file.name}" uploaded successfully`, 'success');
+            resetUploadInterface();
+            initializeHomePage();
+        }
+
+        function resetUploadInterface() {
+            document.getElementById('file-input').value = '';
+            document.getElementById('selected-files').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('progress-bar-fill').style.width = '0%';
+            document.getElementById('progress-percent').textContent = '0%';
+        }
+
+        function downloadFile(fileId) {
+            showToast('Download would start in a real implementation', 'info');
+        }
+
+        function deleteFile(fileId) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6366f1',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    appState.files = appState.files.filter(file => file.id !== fileId);
+                    localStorage.setItem('secureShareFiles', JSON.stringify(appState.files));
+                    if (document.getElementById('files-page').classList.contains('active')) {
+                        initializeFilesPage();
+                    }
+                    initializeHomePage();
+                    showToast('File deleted successfully', 'success');
+                }
+            });
+        }
+
+        // Enhanced theme toggle
+        function toggleTheme() {
+            appState.isDarkMode = !appState.isDarkMode;
+            
+            if (appState.isDarkMode) {
+                document.body.classList.remove('light-mode');
+            } else {
+                document.body.classList.add('light-mode');
+            }
+            
+            localStorage.setItem('secureShareTheme', appState.isDarkMode ? 'dark' : 'light');
+            showToast(`Switched to ${appState.isDarkMode ? 'dark' : 'light'} mode`, 'success');
+        }
+
+        // Enhanced profile page
+        function initializeProfilePage() {
+            if (!appState.currentUser) return;
+            
+            document.getElementById('profile-username').textContent = appState.currentUser.username;
+            document.getElementById('profile-email').textContent = appState.currentUser.email;
+            document.getElementById('profile-joined').textContent = new Date(appState.currentUser.joinedDate).toLocaleDateString();
+            document.getElementById('profile-initials').textContent = appState.currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('profile-display-name').textContent = appState.currentUser.username;
+            document.getElementById('profile-files-count').textContent = appState.files.filter(f => f.uploaderId === appState.currentUser.id).length;
+            document.getElementById('profile-communities-count').textContent = appState.userCommunities.length;
+            
+            // Update storage progress
+            const storageUsed = appState.files.reduce((total, file) => total + (file.size || 0), 0);
+            const storageMB = storageUsed / (1024 * 1024);
+            const storagePercent = Math.min((storageMB / 1024) * 100, 100); // 1GB limit
+            
+            document.getElementById('storage-used-small').textContent = `${storageMB.toFixed(2)} MB`;
+            document.getElementById('storage-progress').style.width = `${storagePercent}%`;
+            
+            // Setup profile editing
+            document.getElementById('edit-profile-btn').addEventListener('click', () => {
+                document.getElementById('edit-profile-modal').classList.add('active');
+                populateEditProfileForm();
+            });
+            
+            document.getElementById('close-edit-profile-modal').addEventListener('click', () => {
+                document.getElementById('edit-profile-modal').classList.remove('active');
+            });
+            
+            document.getElementById('cancel-edit-profile').addEventListener('click', () => {
+                document.getElementById('edit-profile-modal').classList.remove('active');
+            });
+            
+            document.getElementById('edit-profile-form').addEventListener('submit', saveProfileChanges);
+        }
+        
+        // Populate edit profile form with current data
+        function populateEditProfileForm() {
+            document.getElementById('edit-username').value = appState.currentUser.username;
+            document.getElementById('edit-email').value = appState.currentUser.email;
+            document.getElementById('edit-bio').value = appState.currentUser.bio || '';
+        }
+        
+        // Save profile changes
+        function saveProfileChanges(e) {
+            e.preventDefault();
+            const username = document.getElementById('edit-username').value;
+            const email = document.getElementById('edit-email').value;
+            const bio = document.getElementById('edit-bio').value;
+            
+            if (!username || !email) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            // Update user data
+            appState.currentUser.username = username;
+            appState.currentUser.email = email;
+            appState.currentUser.bio = bio;
+            
+            // Update localStorage
+            localStorage.setItem('secureShareUser', JSON.stringify(appState.currentUser));
+            
+            // Update users data
+            const users = JSON.parse(localStorage.getItem('secureShareUsers') || '{}');
+            if (users[appState.currentUser.email]) {
+                users[appState.currentUser.email].username = username;
+                localStorage.setItem('secureShareUsers', JSON.stringify(users));
+            }
+            
+            showToast('Profile updated successfully!', 'success');
+            document.getElementById('edit-profile-modal').classList.remove('active');
+            
+            // Update profile display
+            initializeProfilePage();
+            initializeHomePage();
+        }
+
+        // Enhanced home page
+        function initializeHomePage() {
+            if (!appState.currentUser) return;
+            
+            document.getElementById('home-user-name').textContent = appState.currentUser.username;
+            document.getElementById('communities-count').textContent = appState.userCommunities.length;
+            document.getElementById('files-count').textContent = appState.files.filter(f => f.uploaderId === appState.currentUser.id).length;
+            
+            const storageUsed = appState.files.reduce((total, file) => total + (file.size || 0), 0);
+            document.getElementById('storage-used').textContent = `${(storageUsed / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        // Enhanced logout
+        function handleLogout() {
+            Swal.fire({
+                title: 'Log Out?',
+                text: 'Are you sure you want to log out?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, log out',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    appState.currentUser = null;
+                    localStorage.removeItem('secureShareUser');
+                    document.getElementById('app-pages').classList.remove('active');
+                    document.getElementById('login-page').classList.add('active');
+                    showToast('Logged out successfully', 'info');
+                }
+            });
+        }
+
+        // Password strength checker
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            const meter = document.getElementById('password-strength-meter');
+            const text = document.getElementById('password-strength-text');
+            
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/\d/)) strength++;
+            if (password.match(/[^a-zA-Z\d]/)) strength++;
+            
+            meter.className = 'strength-meter';
+            
+            if (password.length === 0) {
+                meter.style.width = '0%';
+                text.textContent = '';
+                return;
+            }
+            
+            if (strength < 2) {
+                meter.style.width = '25%';
+                meter.classList.add('strength-weak');
+                text.textContent = 'Weak password';
+                text.style.color = '#ef4444';
+            } else if (strength < 4) {
+                meter.style.width = '50%';
+                meter.classList.add('strength-medium');
+                text.textContent = 'Medium password';
+                text.style.color = '#f59e0b';
+            } else {
+                meter.style.width = '100%';
+                meter.classList.add('strength-strong');
+                text.textContent = 'Strong password';
+                text.style.color = '#22c55e';
+            }
+        }
+
+        // Initialize app data
+        function initAppData() {
+            const userData = JSON.parse(localStorage.getItem('secureShareUser') || 'null');
+            if (userData) {
+                appState.currentUser = userData;
+            }
+            
+            const filesData = JSON.parse(localStorage.getItem('secureShareFiles') || '[]');
+            if (filesData) {
+                appState.files = filesData;
+            }
+            
+            const communitiesData = JSON.parse(localStorage.getItem('secureShareCommunities') || '[]');
+            if (communitiesData) {
+                appState.communities = communitiesData;
+            }
+            
+            const userCommunitiesData = JSON.parse(localStorage.getItem('secureShareUserCommunities') || '[]');
+            if (userCommunitiesData) {
+                appState.userCommunities = userCommunitiesData;
+            }
+            
+            const messagesData = JSON.parse(localStorage.getItem('secureShareMessages') || '{}');
+            if (messagesData) {
+                appState.communityMessages = messagesData;
+            }
+            
+            const theme = localStorage.getItem('secureShareTheme');
+            if (theme === 'light') {
+                document.body.classList.add('light-mode');
+                appState.isDarkMode = false;
+            }
+            
+            // If no communities exist, create some sample ones
+            if (appState.communities.length === 0) {
+                appState.communities = [
+                    {
+                        id: 'comm_1',
+                        name: 'PBL',
+                        description: 'This community we will use to share files related to PBL',
+                        code: 'PBL2024',
+                        members: [],
+                        createdBy: 'system',
+                        files: [],
+                        createdDate: new Date().toISOString()
+                    },
+                    {
+                        id: 'comm_2',
+                        name: 'Development Team',
+                        description: 'Share code and development resources',
+                        code: 'DEV123',
+                        members: [],
+                        createdBy: 'system',
+                        files: [],
+                        createdDate: new Date().toISOString()
+                    },
+                    {
+                        id: 'comm_3',
+                        name: 'Design Team',
+                        description: 'Creative designs and assets',
+                        code: 'DES456',
+                        members: [],
+                        createdBy: 'system',
+                        files: [],
+                        createdDate: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('secureShareCommunities', JSON.stringify(appState.communities));
+            }
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initAppData();
+            initParticles();
+            initRippleEffects();
+            
+            if (appState.currentUser) {
+                document.getElementById('login-page').classList.remove('active');
+                document.getElementById('app-pages').classList.add('active');
+                showPage('home');
+                initTiltEffects();
+            }
+            
+            // Enhanced login/signup tabs
+            document.getElementById('login-tab').addEventListener('click', () => {
+                document.getElementById('login-tab').classList.add('active');
+                document.getElementById('signup-tab').classList.remove('active');
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('signup-form').classList.add('hidden');
+            });
+            
+            document.getElementById('signup-tab').addEventListener('click', () => {
+                document.getElementById('signup-tab').classList.add('active');
+                document.getElementById('login-tab').classList.remove('active');
+                document.getElementById('signup-form').classList.remove('hidden');
+                document.getElementById('login-form').classList.add('hidden');
+            });
+            
+            // Password strength indicator
+            document.getElementById('signup-password').addEventListener('input', function() {
+                checkPasswordStrength(this.value);
+                
+                // Check password match
+                const confirmPassword = document.getElementById('signup-confirm-password').value;
+                const matchText = document.getElementById('password-match-text');
+                
+                if (confirmPassword && this.value !== confirmPassword) {
+                    matchText.textContent = 'Passwords do not match';
+                    matchText.style.color = '#ef4444';
+                } else if (confirmPassword) {
+                    matchText.textContent = 'Passwords match';
+                    matchText.style.color = '#22c55e';
+                } else {
+                    matchText.textContent = '';
+                }
+            });
+            
+            document.getElementById('signup-confirm-password').addEventListener('input', function() {
+                const password = document.getElementById('signup-password').value;
+                const matchText = document.getElementById('password-match-text');
+                
+                if (password && this.value !== password) {
+                    matchText.textContent = 'Passwords do not match';
+                    matchText.style.color = '#ef4444';
+                } else if (password) {
+                    matchText.textContent = 'Passwords match';
+                    matchText.style.color = '#22c55e';
+                } else {
+                    matchText.textContent = '';
+                }
+            });
+            
+            // Enhanced form submissions
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                if (!email || !password) {
+                    showToast('Please fill in all fields', 'error');
+                    return;
+                }
+                
+                handleLogin(email, password);
+            });
+            
+            signupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('signup-username').value;
+                const email = document.getElementById('signup-email').value;
+                const password = document.getElementById('signup-password').value;
+                const confirmPassword = document.getElementById('signup-confirm-password').value;
+                
+                if (!username || !email || !password || !confirmPassword) {
+                    showToast('Please fill in all fields', 'error');
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    showToast('Passwords do not match', 'error');
+                    return;
+                }
+                
+                handleSignup(username, email, password);
+            });
+            
+            // Enhanced navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = link.getAttribute('data-page');
+                    showPage(page);
+                });
+            });
+            
+            document.querySelectorAll('.home-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const page = card.getAttribute('data-page');
+                    if (page) showPage(page);
+                });
+            });
+            
+            document.querySelectorAll('.quick-action').forEach(action => {
+                action.addEventListener('click', () => {
+                    const page = action.getAttribute('data-page');
+                    if (page) showPage(page);
+                });
+            });
+            
+            // Enhanced file upload with drag & drop
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-input');
+            const uploadTrigger = document.getElementById('upload-trigger');
+            const selectedFilesDiv = document.getElementById('selected-files');
+            const fileListDiv = document.getElementById('file-list');
+            const startUploadBtn = document.getElementById('start-upload');
+            
+            uploadTrigger.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    fileListDiv.innerHTML = '';
+                    Array.from(this.files).forEach(file => {
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'selected-file tilt-card';
+                        fileItem.innerHTML = `
+                            <i class="fas fa-file" style="color: var(--primary);"></i>
+                            <span>${file.name}</span>
+                            <small style="margin-left: auto; opacity: 0.7;">${(file.size / 1024).toFixed(2)} KB</small>
+                        `;
+                        fileListDiv.appendChild(fileItem);
+                    });
+                    selectedFilesDiv.classList.remove('hidden');
+                    initTiltEffects();
+                }
+            });
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, false);
+            });
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, () => dropArea.classList.add('active'), false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, () => dropArea.classList.remove('active'), false);
+            });
+            
+            dropArea.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                fileInput.files = files;
+                fileInput.dispatchEvent(new Event('change'));
+            });
+            
+            startUploadBtn.addEventListener('click', async () => {
+                const files = fileInput.files;
+                if (files.length === 0) {
+                    showToast('Please select files to upload', 'error');
+                    return;
+                }
+                
+                const expiryHours = parseInt(document.getElementById('expiry-time').value);
+                
+                for (let i = 0; i < files.length; i++) {
+                    await uploadFile(files[i], expiryHours);
+                }
+            });
+            
+            // Enhanced theme toggle and logout
+            document.getElementById('logout-btn').addEventListener('click', handleLogout);
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            
+            // Notifications
+            document.getElementById('notification-bell').addEventListener('click', function() {
+                document.getElementById('notification-dropdown').classList.toggle('active');
+            });
+            
+            // Close notifications when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('#notification-bell')) {
+                    document.getElementById('notification-dropdown').classList.remove('active');
+                }
+            });
+            
+            // Floating Action Button
+            const fab = document.getElementById('fab');
+            const fabOptions = document.getElementById('fab-options');
+            
+            fab.addEventListener('click', function() {
+                fabOptions.classList.toggle('active');
+                this.classList.toggle('active');
+            });
+            
+            document.querySelectorAll('.fab-option').forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    
+                    if (page) {
+                        showPage(page);
+                    }
+                    
+                    fabOptions.classList.remove('active');
+                    fab.classList.remove('active');
+                });
+            });
+            
+            console.log('SecureShare App Initialized with Complete Features!');
+        });
+    </script>
+</body>
+</html>
